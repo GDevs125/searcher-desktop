@@ -15,14 +15,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Initialize Tauri Project
+        shell: pwsh
         run: |
-          mkdir web
-          copy index.html web\
-          copy style.css web\
-          copy app.js web\
+          New-Item -ItemType Directory -Force -Path web | Out-Null
+          Get-ChildItem -File | Where-Object { $_.Extension -in '.html','.css','.js','.json','.png','.svg','.ico' } | Copy-Item -Destination web\ -Force
           npm init -y
           npm install @tauri-apps/cli@^2
-          npx tauri init --ci --app-name "Searcher" --window-title "Searcher" --frontend-dist "../web" --dev-url "../web"
+          npx tauri init --ci --app-name "Searcher" --window-title "Searcher" --identifier "com.spdevs.searcher" --frontend-dist "../web" --dev-url "http://localhost:8765"
 
       - name: Apply Custom .sp Icon
         if: hashFiles('icon-512.png') != ''
