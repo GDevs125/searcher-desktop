@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Searcher — .sp Network &amp; Aether</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="apple-touch-icon" href="/icon-512.png" />
+  <link rel="manifest" href="/manifest.json" />
+
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TAB BAR -->
+  <div id="tabbar" class="tabbar"></div>
+
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+        <nav id="navPills" class="pills">
+      <button type="button" class="pill active" data-route="home">Home</button>
+      <button type="button" class="pill" data-route="search">Search</button>
+      <button type="button" class="pill" data-route="aether">Aether AI</button>
+      <button type="button" class="pill" data-route="deploy">Deploy &amp; Studio</button>
+      <button type="button" class="pill" data-route="news">BBC News</button>
+      <button type="button" class="pill" data-route="customize">🎨 Customize</button>
+    </nav>
+
+    <form id="omniForm" class="omni">
+      <button type="button" id="backBtn" title="Back" disabled>←</button>
+      <button type="button" id="forwardBtn" title="Forward" disabled>→</button>
+      <button type="button" id="refreshBtn" title="Refresh page">↻</button>
+      <input id="omniInput" placeholder="Search or enter sp://domain.sp..." autocomplete="off" />
+      <button type="button" id="starBtn" title="Bookmark / Favourite this site">☆</button>
+      <button type="submit" class="primary">Go</button>
+      <button type="button" id="historyBtn" title="Browsing History">🕒</button>
+    </form>
+
+    <div class="row">
+      <button type="button" id="summaryToggle">✨ Aether Summary</button>
+      <button type="button" id="accountSettingsBtn">👤 Guest • ⚙️</button>
+      <button type="button" id="devToolsToggle" title="Inspect & Console">🛠️ DevTools</button>
+      <select id="themeSelect" title="Theme">
+        <option value="midnight">Midnight</option>
+        <option value="cyber">Cyber Neon</option>
+        <option value="emerald">Emerald Matrix</option>
+        <option value="solar">Solar Sunset</option>
+        <option value="daylight">Daylight</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- FAVOURITE BOOKMARKS BAR -->
+  <div id="bookmarksBar" class="row" style="padding:5px 12px;background:var(--bg);border-bottom:1px solid var(--border);font-size:12px;min-height:32px"></div>
+
+  <div class="workspace">
+    <main class="main">
+      <!-- 1. SEARCHER HOMEPAGE -->
+      <section id="view-home" class="view active">
+        <div class="hero">
+          <h1>Searcher</h1>
+          <p class="subtitle">By S.P Devs &amp; Co-Owner S.K.S Devs • Decentralized .sp Browser &amp; AI Search Engine</p>
+
+          <form id="homeSearchForm" class="omni" style="max-width:600px; margin:16px auto;" onsubmit="event.preventDefault(); const v = document.getElementById('homeSearchInput').value.trim(); if (v) navigate(v);">
+            <input id="homeSearchInput" type="text" placeholder="Ask Aether anything, search topics, or type sp://welcome.sp..." autocomplete="off" />
+            <button type="submit" class="primary">Search</button>
+          </form>
+
+          <div class="row center" style="margin-top:8px;">
+            <button type="button" data-go="sp://welcome.sp">🌐 sp://welcome.sp</button>
+            <button type="button" data-go="sp://arcade.sp">🕹️ sp://arcade.sp</button>
+            <button type="button" data-route="aether">✨ Launch Aether AI</button>
+            <button type="button" data-route="deploy">🚀 Deploy .sp Site</button>
+          </div>
+        </div>
+
+        <h3>🌍 Suitable for All People</h3>
+        <p class="status-text">Family-friendly .sp websites verified safe for everyone.</p>
+        <div id="allAgesSites" class="grid"></div>
+
+        <h3 style="margin-top:12px">Featured .sp Network Sites</h3>
+        <div id="homeSites" class="grid"></div>
+      </section>
+      <!-- 2. SEARCH VIEW -->
+      <section id="view-search" class="view">
+        <h2>Searcher Results</h2>
+        <form class="row" onsubmit="event.preventDefault(); runSearch(document.getElementById('searchQuery').value);">
+          <input id="searchQuery" class="grow" placeholder="Search .sp domains or ask Aether..." />
+          <button type="button" id="searchBtn" class="primary">Search</button>
+        </form>
+
+        <div id="aetherOverviewCard" class="card hidden"></div>
+
+        <h3>Matching .sp Network Sites</h3>
+        <div id="searchResults" class="grid"></div>
+      </section>
+
+      <!-- 3. SANDBOXED .SP WEBSITE VIEWER -->
+      <section id="view-sp" class="view iframe-wrap">
+        <div class="row between" style="padding:4px 8px;background:var(--bg2);border-radius:8px;">
+          <span class="status-text">Sandboxed .sp Runtime Environment</span>
+          <button type="button" data-route="home" style="font-size:12px;padding:4px 10px;">← Back to Searcher Home</button>
+        </div>
+        <iframe id="spFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+      </section>
+      <!-- 4. AETHER AI ASSISTANT -->
+      <section id="view-aether" class="view">
+        <div class="row between">
+          <div class="row">
+            <button type="button" id="toggleHistoryBtn">☰ History</button>
+            <strong>✨ Aether AI</strong>
+            <span id="neuralStatus" class="status-text">Ready • S.P Devs &amp; S.K.S Devs</span>
+          </div>
+          <div class="row">
+            <button type="button" id="syncNeuralBtn">Sync Neural Core</button>
+            <button type="button" id="toggleCanvasBtn">Code Canvas</button>
+          </div>
+        </div>
+
+        <!-- UNIVERSAL SIMULATION & CODE CANVAS -->
+        <div id="builderBox" class="builder-box">
+          <div class="row between">
+            <strong>Universal Simulation &amp; Code Canvas</strong>
+            <div class="row">
+              <select id="presetScene">
+                <option value="particles">Gravity Particle Sandbox</option>
+                <option value="pong">Neon Pong Arcade</option>
+                <option value="orbit">Orbital Physics Sim</option>
+              </select>
+              <button type="button" id="loadPresetBtn">Load Scene</button>
+              <button type="button" id="runCodeBtn" class="primary">Run Edits</button>
+            </div>
+          </div>
+          <canvas id="simCanvas" width="600" height="240"></canvas>
+          <textarea id="codeEditor" rows="5" placeholder="Paste JSON scene config, HTML, or JS..."></textarea>
+          <div id="dlRow" class="dl-row"></div>
+        </div>
+
+        <div class="row grow" style="align-items:stretch;min-height:0;flex-wrap:nowrap;">
+          <aside id="aetherSidebar">
+            <button type="button" id="newChatBtn" class="primary">+ New Chat</button>
+            <div id="chatHistoryList" class="admin-list"></div>
+          </aside>
+
+          <div class="grow" style="display:flex;flex-direction:column;gap:8px;min-width:0;">
+            <div id="aetherChat" class="chat-box"></div>
+            <div id="attachedBadge" class="badge hidden"></div>
+            <form id="aetherForm" class="row">
+              <input type="file" id="aetherFileInput" hidden />
+              <button type="button" id="aetherAttachBtn">📎 File</button>
+              <button type="button" id="aetherVoiceBtn">🎙️ Voice</button>
+              <input id="aetherInput" class="grow" placeholder="Message Aether or ask to build an app..." autocomplete="off" />
+              <button type="submit" id="aetherSendBtn" class="primary">Send</button>
+              <button type="button" id="aetherStopBtn" class="del-btn hidden">Stop</button>
+            </form>
+            <p class="disclaimer">Aether isn't human, it can make mistakes. • Made by S.P Devs &amp; Co-Owner S.K.S Devs</p>
+          </div>
+        </div>
+      </section>
+      <!-- 5. DEPLOY & .SP WEBSITE STUDIO -->
+      <section id="view-deploy" class="view">
+        <h2>Deploy &amp; .sp Website Studio</h2>
+
+        <!-- PUBLISH NEW .SP DOMAIN -->
+        <div class="card">
+          <h3>🚀 Publish New .sp Domain</h3>
+          <div class="row">
+            <input id="pubDomain" placeholder="Domain (e.g. mysite.sp)" />
+            <input id="pubTitle" class="grow" placeholder="Site Title" />
+          </div>
+          <input id="pubDesc" placeholder="Short description of your website..." />
+          <div class="row">
+            <input type="file" id="pubSingleFile" accept=".html,.htm,.js,.css,.svg" hidden />
+            <input type="file" id="pubFolder" webkitdirectory directory multiple hidden />
+            <button type="button" id="importFileBtn">📄 Import File</button>
+            <button type="button" id="importFolderBtn">📂 Import Folder</button>
+            <span id="folderStatus" class="status-text">No file/folder selected</span>
+          </div>
+          <textarea id="pubHtml" rows="6" placeholder="Or paste your HTML code directly here..."></textarea>
+          <button type="button" id="publishBtn" class="primary">Deploy to .sp Network</button>
+          <p id="pubOut" class="pub-out"></p>
+        </div>
+
+        <!-- MANAGE MY .SP SITE -->
+        <div class="card">
+          <h3>🔑 Manage My .sp Site (By ID Code)</h3>
+          <p class="status-text">Enter your private Owner ID Code to edit code, run live previews, add/delete files, or delete your site.</p>
+          <div class="row">
+            <input id="siteIdInput" placeholder="Owner ID (e.g. SP-10YUZNH)" />
+            <button type="button" id="unlockSiteBtn" class="primary">Unlock Site</button>
+          </div>
+
+          <div id="siteManagerBox" class="hidden" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+            <div class="row between">
+              <strong id="managedHeader"></strong>
+              <button type="button" id="deleteWholeSiteBtn" class="del-btn">Delete Entire Site</button>
+            </div>
+            <div class="row">
+              <button type="button" id="addNewPageBtn">+ New HTML File</button>
+              <input type="file" id="studioAddFile" accept=".html,.htm,.js,.css,.svg" hidden />
+              <input type="file" id="studioAddFolder" webkitdirectory directory multiple hidden />
+              <button type="button" id="studioUploadFileBtn">📄 Upload File to Site</button>
+              <button type="button" id="studioUploadFolderBtn">📂 Replace with Folder</button>
+            </div>
+            <div id="managedFileList" class="admin-list"></div>
+            <textarea id="siteCodeEditor" rows="8" style="font-family:monospace;font-size:12px;"></textarea>
+            <button type="button" id="saveSiteCodeBtn" class="primary">▶ Save &amp; Run Live</button>
+            <iframe id="siteLiveFrame" sandbox="allow-scripts allow-forms" style="width:100%;height:240px;border:1px solid var(--border);border-radius:8px;background:#fff;"></iframe>
+            <!-- SCROLLABLE OWNER AGE RATING APPEAL CHAT -->
+            <div class="card" style="margin-top:8px;background:var(--bg2)">
+              <div class="row between">
+                <strong>⚖️ Aether Age-Rating Review &amp; Appeal</strong>
+                <div class="row">
+                  <span id="studioCurrentRating" class="badge">Rating: All</span>
+                  <button type="button" id="clearAppealBtn" style="font-size:11px;padding:3px 8px">Reset</button>
+                </div>
+              </div>
+              <p class="status-text">Discuss your website's age group with Aether. Aether inspects your site's actual content neutrally before deciding.</p>
+              <div id="appealChatBox" class="chat-box" style="height:220px;min-height:180px;max-height:240px;overflow-y:auto;scroll-behavior:smooth"></div>
+              <form id="appealForm" class="row">
+                <input id="appealInput" class="grow" placeholder="Explain why your site belongs in a different age group..." autocomplete="off" />
+                <button type="submit" class="primary">Discuss</button>
+              </form>
+            </div>
+
+            <!-- SCROLLABLE MINI AETHER STUDIO CODE CHAT PAD -->
+            <div class="card" style="margin-top:8px;background:var(--bg2)">
+              <div class="row between">
+                <strong>✨ Aether Studio Code Pad</strong>
+                <button type="button" id="studioClearChatBtn" style="font-size:11px;padding:3px 8px">Clear</button>
+              </div>
+              <p class="status-text">Ask Aether to build features, fix bugs, or rewrite the active file in your editor.</p>
+              <div id="studioMiniChat" class="chat-box" style="height:220px;min-height:180px;max-height:260px;overflow-y:auto;scroll-behavior:smooth"></div>
+              <form id="studioMiniForm" class="row">
+                <input id="studioMiniInput" class="grow" placeholder="Ask Aether to edit this page (e.g. Add a dark-mode navbar)..." autocomplete="off" />
+                <button type="submit" class="primary">Ask</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- NETWORK ADMIN PORTAL -->
+        <div class="card" style="margin-top:8px;">
+          <h3>🛡️ Network Admin Portal</h3>
+          <form id="adminLock" class="row">
+            <input type="text" name="username" value="admin" autocomplete="username" hidden />
+            <input id="adminPass" type="password" autocomplete="current-password" placeholder="Admin Passcode" />
+            <button type="submit">Unlock</button>
+          </form>
+
+          <div id="adminPanel" class="admin-panel hidden">
+            <div class="row between" style="margin-bottom:8px;">
+              <p class="status-text" style="margin:0;">Admin Unlocked — All Registered Domains</p>
+              <button type="button" id="rescanAllBtn" class="primary">✨ Aether Re-Scan All Sites</button>
+            </div>
+
+            <form id="adminAiForm" class="row" style="margin-bottom:6px;">
+              <input id="adminAiInput" class="grow" type="text" placeholder="Tell Aether: e.g. Set edu-hub.sp to All, Ban SP-10YUZNH, or Delete domain.sp" />
+              <button type="submit" class="primary">Ask Aether</button>
+            </form>
+
+            <p id="adminAiStatus" class="status-text" style="margin-bottom:8px;"></p>
+            <div id="adminSiteList" class="admin-list"></div>
+          </div>
+        </div>
+      </section>
+      <!-- 6. BBC NEWS LIVE FEED -->
+      <section id="view-news" class="view">
+        <h2>BBC News Live Feed</h2>
+        <div id="newsCats" class="pills">
+          <button type="button" class="pill" data-cat="world">World</button>
+          <button type="button" class="pill" data-cat="technology">Technology</button>
+          <button type="button" class="pill" data-cat="science_and_environment">Science</button>
+          <button type="button" class="pill" data-cat="business">Business</button>
+        </div>
+        <        <p id="newsStatus" class="status-text">Select a category to load headlines.</p>
+        <div id="newsGrid" class="grid"></div>
+      </section>
+
+      <!-- 7. ACCOUNTS & BROWSER CUSTOMISATION STUDIO -->
+      <section id="view-customize" class="view">
+        <div class="row between">
+          <div>
+            <h2>🎨 Accounts &amp; Browser Customisation</h2>
+            <p class="status-text">Switch saved user profiles or customise Searcher's theme, accent glow, layout density, and homepage style.</p>
+          </div>
+          <button type="button" id="resetCustomBtn" class="del-btn">Reset Defaults</button>
+        </div>
+
+        <!-- SAVED USER ACCOUNTS SWITCHER -->
+        <div class="card">
+          <div class="row between">
+            <h3>👤 Saved Browser Profiles</h3>
+            <span id="activeProfileBadge" class="badge">Active: Guest</span>
+          </div>
+          <p class="status-text">Each account saves its own theme, accent colour, age filter, bookmarks, and Aether Smart Memory.</p>
+          <div id="savedAccountsGrid" class="grid" style="margin:8px 0"></div>
+          <form id="createProfileForm" class="row">
+            <input id="newProfileName" class="grow" placeholder="Create new profile name (e.g. DevMode, Family, School)..." />
+            <select id="newProfileRole">
+              <option value="All">All Ages</option>
+              <option value="Kids">Kids</option>
+              <option value="Teens">Teens</option>
+              <option value="Adults">Adults</option>
+            </select>
+            <button type="submit" class="primary">+ Create Profile</button>
+          </form>
+        </div>
+
+        <!-- VISUAL APPEARANCE & BROWSER CHROME CUSTOMISER -->
+        <div class="grid">
+          <div class="card">
+            <h3>🌈 Theme &amp; Accent Colour</h3>
+            <label class="status-text">Base Colour Theme</label>
+            <select id="custThemeSelect">
+              <option value="midnight">Midnight Dark</option>
+              <option value="cyber">Cyber Neon</option>
+              <option value="emerald">Emerald Matrix</option>
+              <option value="solar">Solar Sunset</option>
+              <option value="daylight">Daylight Light</option>
+            </select>
+
+            <label class="status-text" style="margin-top:6px">Custom Accent Highlight</label>
+            <div class="row" id="accentSwatches">
+              <button type="button" data-accent="#38bdf8" style="background:#38bdf8;color:#000">Sky</button>
+              <button type="button" data-accent="#a855f7" style="background:#a855f7;color:#fff">Purple</button>
+              <button type="button" data-accent="#22c55e" style="background:#22c55e;color:#000">Emerald</button>
+              <button type="button" data-accent="#f43f5e" style="background:#f43f5e;color:#fff">Crimson</button>
+              <button type="button" data-accent="#ffb703" style="background:#ffb703;color:#000">Gold</button>
+              <input type="color" id="customAccentPicker" value="#38bdf8" title="Pick any colour" style="width:42px;height:32px;padding:0;border:none;background:none;cursor:pointer" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🖥️ Layout, Fonts &amp; Homepage</h3>
+            <label class="status-text">Interface Font Style</label>
+            <select id="custFontSelect">
+              <option value="system-ui, -apple-system, sans-serif">Modern Sans (Default)</option>
+              <option value="'Segoe UI', Roboto, sans-serif">Clean Desktop UI</option>
+              <option value="'Fira Code', Consolas, monospace">Developer Monospace</option>
+              <option value="Georgia, serif">Editorial Serif</option>
+            </select>
+
+            <label class="status-text" style="margin-top:6px">Text Scale (<span id="fontScaleLabel">100%</span>)</label>
+            <input type="range" id="custFontScale" min="90" max="115" value="100" />
+
+            <label class="row" style="margin-top:6px">
+              <input type="checkbox" id="toggleBookmarksBarCheck" checked /> Show Favourite Bookmarks Bar
+            </label>
+            <label class="row">
+              <input type="checkbox" id="toggleCompactTabsCheck" /> Compact Tab Bar Mode
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+
+    <!-- SIDE SUMMARY DRAWER -->
+    <aside id="summaryDrawer" class="drawer">
+      <div class="row between">
+        <strong>✨ Aether Summary</strong>
+        <button type="button" id="closeDrawerBtn">×</button>
+      </div>
+      <button type="button" id="summarizePageBtn" class="primary">Summarize Active Page</button>
+      <div id="drawerChat" class="chat-box">
+        <div class="msg ai">Click "Summarize Active Page" or ask a question about the current tab.</div>
+      </div>
+      <form id="drawerForm" class="row">
+        <input id="drawerInput" class="grow" placeholder="Ask about this page..." />
+        <button type="submit" class="primary">Ask</button>
+      </form>
+    </aside>
+  </div>
+  <!-- ACCOUNT, SETTINGS & AGE GROUP TEST MODAL -->
+  <div id="settingsModal" class="hidden">
+    <div class="card">
+      <div class="row between">
+        <strong>👤 Account, Settings &amp; Smart Memory</strong>
+        <button type="button" id="closeSettingsBtn">×</button>
+      </div>
+
+      <form id="accountForm" class="row">
+        <input id="accNameInput" class="grow" placeholder="Your display name..." />
+        <button type="submit" class="primary">Save / Switch</button>
+      </form>
+      <p id="accStatus" class="status-text">Signed in as Guest</p>
+
+      <label class="status-text">Response Tone</label>
+      <select id="toneSelect">
+        <option value="Balanced">Balanced (Copilot / Google AI style)</option>
+        <option value="Concise">Concise &amp; Direct</option>
+        <option value="Creative">Creative &amp; Detailed</option>
+        <option value="Technical">Strict Code &amp; Technical</option>
+      </select>
+
+      <label class="status-text">Website Filter Mode</label>
+      <select id="filterModeSelect">
+        <option value="All">All (Everyone — Safe &amp; Family Friendly)</option>
+        <option value="Kids">Kids</option>
+        <option value="Teens">Teens</option>
+        <option value="Adults">Adults</option>
+      </select>
+
+      <!-- AGE GROUP & SAFETY SELECTION TEST -->
+      <div id="ageGroupTestBox" style="margin-top:8px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);font-size:12px;display:flex;flex-direction:column;gap:8px">
+        <div class="row between">
+          <strong>🛡️ Age Group &amp; Safety Selection Test</strong>
+          <span class="status-text">Harmful sites blocked in ALL modes</span>
+        </div>
+        <div class="row" id="ageTestBtns">
+          <button type="button" data-test-mode="All">Test All</button>
+          <button type="button" data-test-mode="Kids">Test Kids</button>
+          <button type="button" data-test-mode="Teens">Test Teens</button>
+          <button type="button" data-test-mode="Adults">Test Adults</button>
+        </div>
+        <div id="ageTestResults" style="display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+
+      <label class="row"><input type="checkbox" id="smartMemToggle" checked /> Enable Smart Memory</label>
+      <label class="row"><input type="checkbox" id="autoSpeakToggle" /> Speak Aether replies aloud automatically</label>
+
+      <div class="row between">
+        <strong>🧠 Smart Memory</strong>
+        <button type="button" id="clearMemBtn" style="font-size:11px;padding:3px 8px">Clear All</button>
+      </div>
+      <div id="memoryList" class="admin-list" style="max-height:130px;overflow-y:auto"></div>
+      <form id="addMemForm" class="row">
+        <input id="newMemInput" class="grow" placeholder="Add a fact for Aether to remember..." />
+        <button type="submit">Add</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BROWSING HISTORY MODAL -->
+  <div id="historyModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100">
+    <div class="card" style="max-width:520px;width:100%;max-height:85vh;overflow-y:auto;background:var(--bg2)">
+      <div class="row between">
+        <strong>🕒 Browsing History</strong>
+        <div class="row">
+          <button type="button" id="clearHistoryBtn" class="del-btn" style="font-size:12px;padding:4px 10px">Clear All</button>
+          <button type="button" id="closeHistoryBtn" style="font-size:12px;padding:4px 10px">✕</button>
+        </div>
+      </div>
+      <p class="status-text">Pages and .sp sites you have visited in Searcher X.</p>
+      <div id="browserHistoryList" class="admin-list" style="margin-top:8px"></div>
+    </div>
+  </div>
+<!-- FULL-SCREEN INTERACTIVE WELCOME & UPDATE PRESENTATION -->
+<div id="tourModal" class="hidden" style="position:fixed;inset:0;width:100vw;height:100vh;background:radial-gradient(circle at top right, var(--bg2), var(--bg));display:flex;flex-direction:column;justify-content:space-between;padding:24px 32px;z-index:9999;overflow-y:auto">
+  <!-- Top Header -->
+  <div class="row between" style="width:100%;max-width:1100px;margin:0 auto">
+    <div class="row">
+      <span id="tourBadgeTag" class="badge" style="font-size:13px;padding:6px 12px">✨ Welcome to Searcher</span>
+      <span id="tourSlideCounter" class="status-text" style="font-size:13px">Slide 1 of 6</span>
+    </div>
+    <button type="button" id="closeTourBtn" style="font-size:13px;padding:6px 14px">Skip Tour ✕</button>
+  </div>
+
+  <!-- Center Split Stage: Left = Text, Right = Video / Animated Demo Stage -->
+  <div style="width:100%;max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:center;padding:16px 0">
+    <div id="tourSlideBody" style="display:flex;flex-direction:column;gap:14px"></div>
+
+    <!-- Live Video / Animated Demo Stage -->
+    <div id="tourStageCard" class="card" style="background:var(--bg2);border:1px solid var(--accent);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,0.45)">
+      <video id="tourVideoPlayer" class="hidden" playsinline muted loop controls style="width:100%;height:260px;border-radius:10px;background:#070b14;object-fit:cover;border:1px solid var(--border)"></video>
+      <canvas id="tourAnimCanvas" width="460" height="260" style="width:100%;height:260px;border-radius:10px;background:#070b14;border:1px solid var(--border)"></canvas>
+
+      <!-- Video-Style Playback Timeline Bar -->
+      <div id="tourPlayerBar" class="row" style="width:100%;gap:8px;font-size:12px">
+        <button type="button" id="tourPlayPauseBtn" style="padding:3px 9px;font-size:11px">⏸ Pause</button>
+        <div style="flex:1;height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--border)">
+          <div id="tourTimelineFill" style="width:0%;height:100%;background:var(--accent);transition:width 0.1s linear"></div>
+        </div>
+        <span id="tourTimeLabel" class="status-text">LIVE</span>
+      </div>
+
+      <div id="tourInteractiveWidget" class="row center" style="width:100%;min-height:38px"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Controls -->
+  <div style="width:100%;max-width:1100px;margin:0 auto">
+    <div id="tourDots" class="row center" style="gap:10px;margin-bottom:14px"></div>
+    <div class="row between">
+      <button type="button" id="tourPrevBtn" style="padding:10px 18px">← Previous</button>
+      <div class="row">
+        <button type="button" id="tourTryBtn" class="hidden" style="padding:10px 18px;border-color:var(--accent)"></button>
+        <button type="button" id="tourNextBtn" class="primary" style="padding:10px 22px;font-size:15px">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- SEARCHER BUILT-IN DEVTOOLS (INSPECT, CONSOLE & VAULT BRIDGE) -->
+<div id="devToolsDrawer" class="hidden" style="position:fixed;left:0;right:0;bottom:0;height:280px;background:var(--bg2);border-top:2px solid var(--accent);display:flex;flex-direction:column;z-index:500;box-shadow:0 -12px 32px rgba(0,0,0,0.55)">
+  <div class="row between" style="padding:6px 14px;background:var(--bg3);border-bottom:1px solid var(--border)">
+    <div class="row" id="devToolTabs">
+      <button type="button" class="primary" data-dtab="console" style="font-size:12px;padding:4px 10px">🖥️ Console</button>
+      <button type="button" data-dtab="inspect" style="font-size:12px;padding:4px 10px">🔍 DOM Inspector</button>
+      <button type="button" data-dtab="vault" style="font-size:12px;padding:4px 10px">📁 Shared SpVault</button>
+    </div>
+    <div class="row">
+      <button type="button" id="devRefreshBtn" style="font-size:12px;padding:4px 10px">↻ Refresh</button>
+      <button type="button" id="devClearConsoleBtn" style="font-size:12px;padding:4px 10px">Clear</button>
+      <button type="button" id="closeDevToolsBtn" style="font-size:12px;padding:4px 10px">✕</button>
+    </div>
+  </div>
+
+  <!-- Tab 1: Interactive JS Console -->
+  <div id="dtab-console" style="flex:1;display:flex;flex-direction:column;min-height:0;padding:8px 14px;gap:6px">
+    <div id="devConsoleOut" style="flex:1;overflow-y:auto;font-family:Consolas,monospace;font-size:12.5px;display:flex;flex-direction:column;gap:4px"></div>
+    <form id="devConsoleForm" class="row">
+      <span style="color:var(--accent);font-family:monospace;font-weight:bold">&gt;</span>
+      <input id="devConsoleInput" class="grow" placeholder="Run JS in active .sp site or Searcher (e.g. document.title)..." style="font-family:Consolas,monospace;font-size:12.5px;padding:5px 10px" />
+      <button type="submit" class="primary" style="font-size:12px;padding:5px 12px">Run</button>
+    </form>
+  </div>
+
+  <!-- Tab 2: Live DOM Inspector -->
+  <div id="dtab-inspect" class="hidden" style="flex:1;overflow-y:auto;padding:10px 14px;font-family:Consolas,monospace;font-size:12px">
+    <div class="row between" style="margin-bottom:6px">
+      <span id="inspectTargetLabel" class="status-text">Inspecting active view...</span>
+      <button type="button" id="copyDomBtn" style="font-size:11px;padding:3px 8px">Copy HTML</button>
+    </div>
+    <pre id="devDomTree" style="margin:0;white-space:pre-wrap;color:#7dd3fc;background:var(--bg);padding:10px;border-radius:8px;border:1px solid var(--border)"></pre>
+  </div>
+
+  <!-- Tab 3: Shared SpVault Storage Bridge -->
+  <div id="dtab-vault" class="hidden" style="flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px">
+    <div class="row between">
+      <span class="status-text">Live files shared across <strong>Searcher</strong>, <strong>sp://code.sp</strong> &amp; <strong>sp://files.sp</strong></span>
+      <div class="row">
+        <button type="button" class="primary" data-go="sp://code.sp" style="font-size:12px;padding:4px 10px">Open sp://code.sp</button>
+        <button type="button" data-go="sp://files.sp" style="font-size:12px;padding:4px 10px">Open sp://files.sp</button>
+      </div>
+    </div>
+    <div id="devVaultList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px"></div>
+  </div>
+</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
