@@ -18,40 +18,11 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path app-src | Out-Null
           Get-ChildItem -File | Where-Object { $_.Extension -in '.html','.css','.js','.json','.png','.svg','.ico' } | Copy-Item -Destination app-src\ -Force
-
-          @'
-          {
-            "name": "searcher",
-            "version": "1.0.0",
-            "main": "main.js"
-          }
-          '@ | Set-Content app-src\package.json
-
-          @'
-          const { app, BrowserWindow } = require("electron");
-          const path = require("path");
-
-          app.whenReady().then(() => {
-            const win = new BrowserWindow({
-              width: 1280,
-              height: 820,
-              title: "Searcher",
-              autoHideMenuBar: true,
-              icon: path.join(__dirname, "icon-512.png"),
-              webPreferences: {
-                contextIsolation: false,
-                nodeIntegration: false
-              }
-            });
-            win.loadFile(path.join(__dirname, "index.html"));
-          });
-
-          app.on("window-all-closed", () => app.quit());
-          '@ | Set-Content app-src\main.js
+          node -e "fs.writeFileSync('app-src/package.json', JSON.stringify({name:'searcher',version:'1.0.0',main:'main.js'}, null, 2))"
+          node -e "fs.writeFileSync('app-src/main.js', 'const {app,BrowserWindow}=require(\"electron\"),path=require(\"path\");app.whenReady().then(()=>{const w=new BrowserWindow({width:1280,height:820,title:\"Searcher\",autoHideMenuBar:true,icon:path.join(__dirname,\"icon-512.png\"),webPreferences:{contextIsolation:false}});w.loadFile(path.join(__dirname,\"index.html\"));});app.on(\"window-all-closed\",()=>app.quit());')"
 
       - name: Package Standalone Searcher.exe
-        run: |
-          npx --yes electron-packager app-src "Searcher" --platform=win32 --arch=x64 --out=dist --overwrite
+        run: npx --yes @electron/packager app-src "Searcher" --platform=win32 --arch=x64 --out=dist --overwrite
 
       - name: Upload Searcher Windows App
         uses: actions/upload-artifact@v4
